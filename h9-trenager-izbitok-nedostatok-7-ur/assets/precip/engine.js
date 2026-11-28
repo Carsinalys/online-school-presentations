@@ -1,0 +1,71 @@
+
+'use strict';const $=id=>document.getElementById(id);const D=112, starts=[0,17,37,51,71,82,100];let t=0,playing=false,last=0;const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},f=(t,a,b)=>clamp((t-a)/(b-a)),sf=(t,a,b)=>smooth(f(t,a,b));
+function scale(){let z=Math.min(innerWidth/1600,innerHeight/900);Object.assign($('slide').style,{left:(innerWidth-1600*z)/2+'px',top:(innerHeight-900*z)/2+'px',transform:`scale(${z})`})}addEventListener('resize',scale);scale();
+function scaleSvg(id,x){$(id).innerHTML=`<g transform="translate(${x} 420)" filter="url(#shadow)"><rect x="-157" y="-5" width="314" height="11" rx="5" fill="url(#metal)" stroke="#81969a"/><path d="M-153 6 H153 L167 40 Q167 45 158 45 H-158 Q-167 45 -167 40Z" fill="url(#base)" stroke="#9cadaa" stroke-width="2"/><rect x="-103" y="11" width="206" height="31" rx="5" fill="#243f3b"/><text id="${id}Text" class="scaleText" x="0" y="35" text-anchor="middle">0 г</text><circle cx="134" cy="25" r="6" fill="#88a08b"/></g>`}scaleSvg('scaleA',425);scaleSvg('scaleB',1100);
+const format=m=>m==null?'—':m.toFixed(1).replace(/\.0$/,'').replace('.',',')+' г';function mass(id,m){$(id+'Text').textContent=format(m)}
+function vessel(id,k,w,h){let r=w/2;$(id).innerHTML=`<path d="M${-r} ${-h} H${r} V-19 Q${r} 0 ${r-19} 0 H${-r+19} Q${-r} 0 ${-r} -19Z" fill="url(#glass)"/><g clip-path="url(#clip${k})"><path id="liquid${k}" fill="url(#${k==='A'?'blue':k==='B'?'clear':'pale'})"/><path id="surface${k}" stroke="#e5faff" stroke-width="3" fill="none"/><g id="sed${k}"></g><path d="M${-r+13} ${-h+13} V-29 Q${-r+13} -14 ${-r+26} -10" stroke="#fff" stroke-opacity=".66" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${r-12} ${-h+22} V-36" stroke="#faffff" stroke-opacity=".56" stroke-width="3" stroke-linecap="round"/>${Array.from({length:6},(_,i)=>`<path d="M${r-14} ${-36-i*29} h-${i%2?20:32}" stroke="#7196a5" stroke-opacity=".65" stroke-width="1.5"/>`).join('')}</g><path d="M${-r-8} ${-h-3} Q${-r-14} ${-h-5} ${-r} ${-h} V-19 Q${-r} 0 ${-r+19} 0 H${r-19} Q${r} 0 ${r} -19 V${-h} Q${r+14} ${-h-5} ${r+8} ${-h-3}" class="glassStroke"/><ellipse cx="0" cy="${-h}" rx="${r}" ry="9" fill="#eaf6f8" fill-opacity=".10" stroke="#8aaab4" stroke-width="2"/>`}
+vessel('beakerA','A',240,255);vessel('beakerB','B',180,220);vessel('beakerC','C',256,165);
+// Horizontal liquid surface, clipped to the rotating vessel. Area is conserved.
+function poly(w,h,a,L){let rad=a*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad),r=w/2,P=[[-r,-h],[r,-h],[r,0],[-r,0]],o=[];const q=p=>s*p[0]+c*p[1]-L;for(let i=0;i<4;i++){let p=P[i],n=P[(i+1)%4],u=q(p),v=q(n);if(u>=0)o.push(p);if((u>=0)!=(v>=0)){let k=u/(u-v);o.push([mix(p[0],n[0],k),mix(p[1],n[1],k)])}}return o}
+function area(p){return Math.abs(p.reduce((s,v,i)=>{let n=p[(i+1)%p.length];return s+v[0]*n[1]-v[1]*n[0]},0))/2}
+function liquid(k,w,h,a,ratio,fill){let p=$('liquid'+k),line=$('surface'+k);if(ratio<.0001){p.setAttribute('d','');line.setAttribute('d','');return}let lo=-w-h,hi=w+h;for(let i=0;i<22;i++){let m=(lo+hi)/2;if(area(poly(w,h,a,m))>w*h*ratio)lo=m;else hi=m}let L=(lo+hi)/2,P=poly(w,h,a,L);p.setAttribute('d','M'+P.map(p=>p.join(' ')).join(' L')+'Z');p.setAttribute('fill',fill);let rad=a*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad),pts=P.filter(p=>Math.abs(s*p[0]+c*p[1]-L)<.002);line.setAttribute('d',pts.length>1?'M'+pts[0].join(' ')+' L'+pts[1].join(' '):'')}
+function angle(w,h,ratio,side){let lo=0,hi=90;for(let i=0;i<25;i++){let m=(lo+hi)/2,a=m*side,r=a*Math.PI/180,L=Math.sin(r)*side*w/2-Math.cos(r)*h; if(area(poly(w,h,a,L))/(w*h)>ratio)lo=m;else hi=m}return side*(lo+hi)/2}
+function pose(w,h,a,side,lx,ly){let r=a*Math.PI/180,x=side*w/2,y=-h;return [lx-Math.cos(r)*x+Math.sin(r)*y,ly-Math.sin(r)*x-Math.cos(r)*y,a]}
+function put(id,p,op=1){$(id).setAttribute('transform',`translate(${p[0]} ${p[1]}) rotate(${p[2]})`);$(id).setAttribute('opacity',op)}
+function tween(a,b,p){return a.map((x,i)=>mix(x,b[i],p))}function show(id,o){$(id).style.opacity=o}function txt(id,s){let el=$(id);if(el.textContent===String(s))return;el.textContent=s;if(['caption','explain','formula'].includes(id)){el.style.animation='none';void el.offsetWidth;el.style.animation='textAppear .45s ease-out both'}}
+let seed=17;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const particles=Array.from({length:140},()=>[rnd(),rnd(),rnd(),rnd()]);
+function circles(p){return p.map(([x,y,r,o])=>`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${r.toFixed(1)})" d="M-1 -.1 Q-1.2 -.7 -.45 -.72 Q.05 -1.25 .55 -.74 Q1.1 -.7 .94 .04 Q1.28 .62 .48 .78 Q-.05 1.03 -.45 .6 Q-1.1 .72 -1 -.1Z" fill="#399dce" opacity="${o.toFixed(2)}"/>`).join('')}
+const A0=[425,420,0],B0=[1100,420,0],C0=[1100,420,0],bStart=pose(180,220,angle(180,220,.55,-1),-1,535,83),bEnd=pose(180,220,-90,-1,535,83),aStart=pose(240,255,angle(240,255,.82,1),1,1042,91),aEnd=pose(240,255,90,1,1042,91);
+function renderAt(){let p=sf(t,5,11),out=sf(t,22,29),drain=sf(t,22.6,32),settle=sf(t,8,16),trans=sf(t,35,38),phase=t<3?0:t<11?1:t<17?2:t<22?3:t<35?4:5;
+let A=A0,B=B0,bo=1,ao=1,fo=sf(t,17,19),aRatio=(.55+.27*p)*(1-out),bRatio=.55*(1-p),cRatio=.76*drain;
+if(t>=3&&t<5)B=tween(B0,bStart,sf(t,3,5));else if(t>=5&&t<11)B=pose(180,220,angle(180,220,bRatio,-1),-1,535,83);else if(t>=11&&t<13)B=tween(bEnd,B0,sf(t,11,13));else if(t>=17){B=tween(B0,[1550,340,0],sf(t,17,19));bo=1-sf(t,17.8,19)}
+if(t>=19&&t<22)A=tween(A0,aStart,sf(t,19,22));else if(t>=22&&t<29)A=pose(240,255,angle(240,255,aRatio,1),1,1042,91);else if(t>=29&&t<32)A=tween(aEnd,[180,320,0],sf(t,29,32));else if(t>=32){A=tween([180,320,0],[-180,320,0],sf(t,32,34));ao=1-sf(t,32,34)}
+put('beakerA',A,ao);put('beakerB',B,bo);put('beakerC',C0,fo);liquid('A',240,255,A[2],aRatio,'url(#blue)');liquid('B',180,220,B[2],bRatio,'url(#clear)');liquid('C',256,165,0,cRatio,'url(#pale)');
+const blend=(a,b,k)=>'rgb('+a.map((x,i)=>Math.round(mix(x,b[i],k))).join(',')+')';let stops=document.querySelectorAll('#blue stop');stops[0].setAttribute('stop-color',blend([180,227,244],[230,249,255],p));stops[1].setAttribute('stop-color',blend([102,184,227],[190,229,244],p));stops[2].setAttribute('stop-color',blend([56,150,201],[168,216,236],p));let ac=[];for(let i=0;i<particles.length;i++){let [u,v,w,z]=particles[i],born=clamp(p*particles.length-i);if(!born||i/particles.length<out)continue;let x=(u-.5)*212,depth=18+v*35,fall=clamp(settle+(p-i/particles.length)*.6);let y=mix(-aRatio*255*(.35+.55*v),-depth,fall);x+=Math.sin(t*2+u*20)*5*(1-fall);if(y>-2)y=-3;ac.push([x,y,2+w*4,born*.86])}$('sedA').innerHTML=circles(ac);
+show('filterStand',fo);let fs=[];for(let i=0;i<particles.length;i++){if(i/particles.length>out)continue;let [u,v,w,z]=particles[i];let y=220-v*42,x=1100+(u-.5)*(242-y)*1.25;fs.push([x,y,2+w*3,.9])}$('filterSed').innerHTML=circles(fs);show('filterPaper',1-sf(t,34.8,35.1));let pool=clamp(out-drain);$('filterLiquid').setAttribute('d',`M${1100-70*pool} ${238-100*pool} H${1100+70*pool} L1105 242 H1095Z`);
+// Free-falling stream: a single translucent, tapering water shape, not a tube.
+let stream=t>5&&t<11?'A':t>22&&t<29?'F':'';
+let source=stream==='A'?[535,83]:[1042,91];
+let dest=stream==='A'?[516,Math.max(166,420-aRatio*255)]:[1080,151];
+let op=stream?Math.min(1,Math.sin(Math.PI*(stream==='A'?f(t,5,11):f(t,22,29)))*4):0;
+if(stream){let [x,y]=source,[X,Y]=dest,dx=X-x,dy=Y-y;
+// Initial horizontal outflow smoothly turns downwards under gravity.
+const wig=Math.sin(t*22)*1.4,w=6.3*op+1,tip=2.2*op+1,cx=x+dx*.82,cy=y+dy*.17;
+let path=`M${x-w} ${y} C${cx-w} ${cy} ${X-tip+wig} ${Y-dy*.37} ${X-tip} ${Y} Q${X} ${Y+2} ${X+tip} ${Y} C${X+tip+wig} ${Y-dy*.37} ${cx+w} ${cy} ${x+w} ${y} Q${x} ${y-1} ${x-w} ${y}Z`;
+$('pour').setAttribute('d',path);$('pour').setAttribute('fill',stream==='A'?'#88c9e3':'#73bde0');show('pour',op*.76);
+// A few small moving droplets near the impact point show actual liquid motion.
+$('pourDrops').innerHTML=Array.from({length:3},(_,i)=>{let v=(t*5+i/3)%1;return `<ellipse cx="${X+(i-1)*7*v}" cy="${Y-12*v}" rx="${1.2+v*.7}" ry="${2.2+v}" fill="#82c7e0" opacity="${op*(1-v)*.65}"/>`}).join('');
+}else{show('pour',0);$('pourDrops').innerHTML='';}
+let ds=[];if(t>22.65&&t<32){let strength=Math.min(1,(32-t)*.8,(t-22.65)*2);for(let j=0;j<7;j++){let q=((t*3.4+j/7)%1),y=258+q*(Math.max(4,420-cRatio*165-258));ds.push(`<ellipse cx="${1100+Math.sin(j*2)*1.7}" cy="${y}" rx="${2.3*strength}" ry="${5*strength}" fill="#8fc7e1" opacity=".83"/>`)}}$('drops').innerHTML=ds.join('');
+show('dish',sf(t,33,35));let pp=t>=35&&t<38;show('transferPaper',pp?1-sf(t,37.6,38):0);let pos=tween([1100,150,0],[425,310,0],trans);$('transferPaper').setAttribute('transform',`translate(${pos[0]} ${pos[1]})`);let transferFrac=sf(t,37,38);$('transferSed').innerHTML=circles(fs.slice(Math.floor(fs.length*transferFrac)).map(([x,y,r,o])=>[x-1100,y-150,r,o]));$('dishSed').innerHTML=circles(particles.slice(0,Math.floor(140*transferFrac)).map(([u,v,w])=>[(u-.5)*148+425,402-v*12,2+w*4,.92]));
+mass('scaleA',t<19?200+100*p:t<35?null:14.7*sf(t,37,38));mass('scaleB',t<=3?100:t<13?null:t<17?0:t<22?0:285.3*drain);
+// The geometry and chemical process retain the original, continuous simulation.
+}
+// Cues are timed independently of the motion. Text is revealed without changing its location.
+const cues={
+ // Appearance, hold, and grouped fade; text stays still during physical processes.
+ caption:[[0,'Перед нами два раствора.',1.3,15.5,'write'],[17,'Смешиваем растворы.',1.2,35.5,'write'],[46,'Осадок не входит в состав раствора.',1.1,49.5,'fade'],[51,'Отделяем осадок фильтрованием.',1.4,70,'write'],[82,'Взвешиваем осадок отдельно.',1.3,98.5,'write'],[100,'Масса раствора 1 + масса раствора 2 = масса раствора 3 + масса осадка',2.3,null,'write']],
+ explain:[[12,'На весах показаны массы растворов: 200 г и 100 г.',1.5,15.5,'write'],[19,'Переливаем раствор гидроксида натрия в стакан с раствором сульфата меди(II).',1.7,22,'write'],[23,'Следи за показаниями весов.',.9,35.5,'fade'],[71,'Раствор проходит через фильтр, а осадок остаётся на фильтре.',1.6,80.5,'fade'],[96,'Массу осадка ты уже определял в предыдущей задаче.',1.1,98.5,'fade'],[104,'200 г + 100 г = 285,3 г + 14,7 г',1.3,null,'write']],
+ formula:[[44,'200 г + 100 г = 300 г',1,49.5,'fade'],[107,'Масса полученного раствора: m₃ = m₁ + m₂ − m(осадка) = 285,3 г',2.1,null,'fade']],
+ labelA:[[2.5,'Раствор CuSO₄',.9,24,'write'],[37,'Смесь после реакции',1,49.5,'fade'],[91,'Осадок Cu(OH)₂',.9,null,'fade']],
+ subA:[[3.8,'Массовая доля CuSO₄ — 16 %',1.1,24,'write'],[39,'Раствор и голубой осадок',1,49.5,'fade']],
+ labelB:[[7,'Раствор NaOH',.9,24,'write'],[74,'Полученный раствор',1,80.5,'fade'],[93,'Полученный раствор',.9,null,'fade']],
+ subB:[[8.3,'Содержит 12 г NaOH',1.1,24,'write'],[76,'Фильтрат',.8,80.5,'fade']],
+ massLabelA:[[5.4,'Масса первого раствора',.9,24,'write'],[41,'Общая масса содержимого',1,49.5,'fade'],[92.1,'Масса осадка',.8,null,'fade']],
+ massLabelB:[[10,'Масса второго раствора',1,24,'write'],[78,'Масса полученного раствора',.8,80.5,'fade'],[94.2,'Масса раствора 3 (фильтрата)',.8,null,'fade']]
+};
+const svgNS='http://www.w3.org/2000/svg', visual={};
+for(const id of Object.keys(cues)){let el=$(id),isSVG=el.namespaceURI===svgNS;let o={el,isSVG,content:null};if(isSVG){const cp=document.createElementNS(svgNS,'clipPath');cp.id='write_'+id;cp.setAttribute('clipPathUnits','userSpaceOnUse');o.rect=document.createElementNS(svgNS,'rect');cp.append(o.rect);$('scene').querySelector('defs').append(cp);el.setAttribute('clip-path',`url(#${cp.id})`)}else{o.span=document.createElement('span');o.span.className='writing';el.replaceChildren(o.span)}visual[id]=o;}
+for(let [id,x,y] of [['labelA',370,-94],['subA',370,-42],['labelB',1190,-94],['subB',1190,-42]]){$(id).setAttribute('x',x);$(id).setAttribute('y',y)}
+function writeCue(id,time){let list=cues[id],o=visual[id],idx=-1;for(let j=0;j<list.length;j++)if(time>=list[j][0])idx=j;let current=list[idx];let text=current?current[1]:'',progress=current?(current[2]?sf(time,current[0],current[0]+current[2]):1):0;
+ let opacity=current&&current[3]!=null?1-sf(time,current[3],current[3]+1):1;
+ const write=current&&current[4]==='write',reveal=write?progress:1;
+ if(o.content!==text){o.content=text;if(o.isSVG){if(['labelA','labelB','subA','subB'].includes(id)){o.el.style.fontSize=idx===0?(id.startsWith('label')?'46px':'38px'):'';}o.el.textContent=text;let b=o.el.getBBox();o.bounds=[b.x-3,b.y-3,b.width+6,b.height+6]}else{o.span.textContent=text}}
+ const alpha=opacity*(write?Math.min(1,progress*4):progress);
+ if(o.isSVG){let [x,y,w,h]=o.bounds||[0,0,0,0];o.rect.setAttribute('x',x);o.rect.setAttribute('y',y);o.rect.setAttribute('width',w*reveal);o.rect.setAttribute('height',h);o.el.style.opacity=alpha}else{o.span.style.clipPath=`inset(0 ${(1-reveal)*100}% 0 0)`;o.span.style.opacity=alpha}
+}
+// Move only after instructions are fully visible. Retain all original geometry and physical simulation.
+const timeline=[[0,0],[25,0],[26,3],[35,13],[37,17],[53,17],[55,19],[56,19],[70,32],[84,32],[87,35],[90,38],[112,38]];
+function motionTime(time){for(let i=1;i<timeline.length;i++){if(time<=timeline[i][0]){let [a,x]=timeline[i-1],[b,y]=timeline[i];return mix(x,y,clamp((time-a)/(b-a)))}}return 38}
+function render(){const real=t;t=motionTime(real);renderAt();t=real;for(const id of Object.keys(cues))writeCue(id,real);let phase=starts.filter(x=>x<=real).length;txt('phase',`${phase} / ${starts.length}`);$('seek').value=real;txt('time',Math.floor(real)+' / '+D+' с');$('prev').disabled=real<=.01;$('next').disabled=real>=D-.01;txt('play',playing?'Пауза':real>=D?'Повторить':real===0?'Начать':'Продолжить');}
+function frame(now){if(playing){if(last)t=Math.min(D,t+Math.min(.1,(now-last)/1000));last=now;if(t>=D)playing=false;render()}else last=0;requestAnimationFrame(frame)}requestAnimationFrame(frame);$('play').onclick=()=>{if(t>=D)t=0;playing=!playing;last=0;render()};$('reset').onclick=()=>{t=0;playing=false;render()};$('seek').oninput=e=>{t=+e.target.value;playing=false;render()};$('prev').onclick=()=>{let a=starts.filter(x=>x<t-.2);t=a.at(-1)||0;playing=false;render()};$('next').onclick=()=>{t=starts.find(x=>x>t+.2)??D;playing=false;render()};render();

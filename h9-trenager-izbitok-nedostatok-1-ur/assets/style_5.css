@@ -1,0 +1,14 @@
+
+#practice.reasonMode .practiceEq{top:142px;font-size:62px}
+#practice.reasonMode #ratioLine{top:219px;font-size:32px}
+#practice.reasonMode #dualReason{top:267px;left:80px;right:80px}
+#practice .dualGiven{margin-bottom:14px}
+#practice .dualTitle{margin-bottom:15px}
+#practice .dualCols>div{padding:12px 10px}
+#dualReason>svg{display:block;margin-top:12px;height:40px}
+#practice.reasonMode #taskArea{top:570px;left:55px;right:55px}
+#practice.reasonMode #taskPrompt{min-height:88px;line-height:1.22;display:grid;align-content:center;font-size:35px}
+#practice.reasonMode #taskOptions{margin-top:18px;gap:22px}
+#practice.reasonMode #taskFeedback{margin-top:16px;font-size:29px;line-height:1.18}
+#practice:has(#oxygenBranch.discarded) .dualCols>div:first-child::after{bottom:-36px}
+#practice.finalRule #taskFeedback{margin-top:12px;font-size:40px}
