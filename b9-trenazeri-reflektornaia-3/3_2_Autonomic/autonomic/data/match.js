@@ -1,0 +1,25 @@
+/* Новый модуль task.match — реализация v0.15, не восстановленный оригинал. */
+(function(){'use strict';
+const screen=$('matchScreen'), old=[$('stepLabel').parentElement,document.querySelector('.work'),$('focusName'),$('legend')];
+let round=0, left=[],right=[],placed={}, chosen=null, target=null, result=null,busy=false,epoch=0;
+const originalNext=$('next').onclick, originalReset=$('reset').onclick;
+const oldHidden=new Map();
+function show(){old.forEach(e=>{oldHidden.set(e,e.hidden);e.hidden=true});screen.hidden=false;round=0;newRound();}
+function leave(){epoch++;busy=false;screen.hidden=true;old.forEach(e=>e.hidden=oldHidden.get(e)??false);originalReset();}
+$('next').onclick=()=>{if(step===1&&checked)show();else originalNext()};
+$('reset').onclick=()=>{if(!screen.hidden)leave();else originalReset()};
+function newRound(){epoch++;busy=false;const r=MATCH_BANK[round];left=shuffle(r.left);right=shuffle(r.right);placed={};chosen=null;target=null;result=null;$('matchTitle').textContent=`Найди пару · ${round+1} из ${MATCH_BANK.length}`;render()}
+function piece(tag,cls,txt){const b=document.createElement(tag);b.className='match-piece '+cls;b.textContent=txt;if(tag==='button')b.type='button';return b}
+function put(l,r){if(result||busy||!left.some(x=>x.id===l)||!right.some(x=>x.id===r))return;for(const k of Object.keys(placed))if(placed[k]===r)delete placed[k];placed[l]=r;chosen=null;target=null;render()}
+function render(){screen.classList.toggle('match-reviewed',!!result);const rows=$('matchRows'),bank=$('matchBank');rows.replaceChildren();bank.replaceChildren();const lcls=round===0?'anatomy':'neuron',rcls=round===0?'neuron':'anatomy';
+left.forEach(l=>{const row=document.createElement('div');row.className='match-row';row.dataset.left=l.id;const fixed=piece('div','match-fixed '+lcls,l.text);const r=right.find(x=>x.id===placed[l.id]);const b=piece('button','match-target '+(r?rcls:'empty')+(target===l.id?' active':''),r?r.text:'?');b.dataset.target=l.id;b.setAttribute('aria-label',l.text+' — '+(r?r.text:'выбрать половинку'));
+if(result){const correct=right.find(x=>x.id===result[l.id]);const ok=placed[l.id]===result[l.id];row.classList.add(ok?'good':'bad');b.disabled=true;if(!ok){b.replaceChildren();const wrap=document.createElement('span');const before=document.createElement('span');before.className='match-old';before.textContent=r?.text||'Нет ответа';const after=document.createElement('span');after.className='match-correct';after.textContent='= '+correct.text;wrap.append(before,after);b.append(wrap)}else b.textContent='= '+r.text;const v=document.createElement('span');v.className='match-verdict';v.textContent=ok?'✓':'×';b.append(v)}
+else{b.onclick=()=>{if(busy)return;if(chosen){put(l.id,chosen);return}if(placed[l.id])delete placed[l.id];target=target===l.id?null:l.id;render()};b.ondragover=e=>{if(!busy)e.preventDefault()};b.ondrop=e=>{e.preventDefault();put(l.id,e.dataTransfer.getData('text/plain'))};if(r){b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',r.id)}}row.append(fixed,b);rows.append(row)});
+right.forEach(r=>{const b=piece('button','match-option '+rcls,r.text);b.dataset.option=r.id;b.disabled=!!result||Object.values(placed).includes(r.id);b.setAttribute('aria-pressed',String(chosen===r.id));b.draggable=!b.disabled;b.onclick=()=>{if(busy)return;if(target)put(target,r.id);else{chosen=chosen===r.id?null:r.id;render()}};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',r.id);e.dataTransfer.effectAllowed='move'};bank.append(b)});
+const n=Object.keys(placed).length,score=result?left.filter(l=>placed[l.id]===result[l.id]).length:0;
+$('matchStatus').textContent=result?`Верно: ${score} из ${left.length}`:`Собрано: ${n} из ${left.length}`;$('matchCheck').hidden=!!result;$('matchCheck').disabled=busy||n!==left.length;$('matchRetry').hidden=!result||score===left.length;$('matchNext').hidden=!result;$('matchNext').textContent=round===MATCH_BANK.length-1?'К схеме-петле':'Следующий пазл';
+$('matchInstruction').textContent=result?'Сверь пары. Зелёным отмечены правильные соответствия.':'Выбери половинку справа и присоедини к соответствующей половинке слева.';}
+$('matchCheck').onclick=async()=>{if(busy||result||Object.keys(placed).length!==left.length)return;busy=true;const e=epoch;render();try{const keys=await GET_MATCH_KEYS();if(e!==epoch)return;result=keys[round];busy=false;render()}catch(err){if(e!==epoch)return;busy=false;render();$('matchStatus').textContent='Не удалось загрузить ключ. Повтори проверку.'}};
+$('matchRetry').onclick=()=>{if(!result)return;Object.keys(placed).forEach(k=>{if(placed[k]!==result[k])delete placed[k]});result=null;chosen=null;target=null;render()};
+$('matchNext').onclick=()=>{if(round+1<MATCH_BANK.length){round++;newRound()}else if(result)parent.postMessage({mir3:'complete'},'*')};
+})();

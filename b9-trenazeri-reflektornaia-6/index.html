@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>М.И.Р. № 6 — Рефлекторная дуга. Организм как единое целое</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <div class="stage" id="stage">
+  <div class="mir-watermark" aria-hidden="true"><img alt="" src="assets/logo.webp"></div>
+  <header class="top"><span class="brand">М.И.Р. · № 6</span><span id="meta" class="meta">Уровень «ВАУ»</span><span class="right-tools"><button type="button" class="help-button" id="helpButton" title="Обрати внимание! Справка" aria-label="Открыть подсказку">Подсказка</button><button id="homeButton" type="button">На главную</button></span></header>
+  <div class="progress-wrap" id="progressWrap" hidden><div class="progress-caption" id="progressTop">Пройдено: 0 из 1 · Осталось: 1</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+  <main class="screen intro" id="intro">
+   <div class="eyebrow">М.И.Р. · ПРАКТИКА</div>
+   <h1>Рефлекторная дуга</h1>
+   <h2>Организм как единое целое</h2>
+   <p class="motto">Свяжите знания о системах органов.</p>
+   <div class="fine">40 заданий в банке · 15 за тренировку</div>
+   <p class="intro-help-note">Расположите все плашки в правильной последовательности. Если предложен выбор типа рефлекса, определите его.</p><button class="action" id="resume" hidden>Продолжить тренировку</button>
+   <button type="button" class="action primary" id="start">Начать тренировку</button>
+  </main>
+  <main class="screen" id="practice" hidden>
+   <div class="heading" hidden><h1 id="heading"></h1><span id="category"></span></div>
+   <p class="question" id="question"></p>
+   <div class="task-controls"><p class="hint" id="hint">Расположите все плашки по порядку.</p><div id="typePanel" class="type-panel" role="group" aria-label="Тип рефлекса"><span>Тип рефлекса:</span><button type="button" data-type="Соматический" aria-pressed="false">Соматический</button><button type="button" data-type="Автономный" aria-pressed="false">Автономный</button></div></div>
+   <div class="workarea" id="workarea">
+    <section class="bucket"><h2>Варианты <span class="count" id="choiceCount">Варианты</span></h2><div class="list choices" id="choiceList" aria-label="Варианты ответа"></div></section>
+    <section class="bucket"><h2>Мой ответ <span class="count" id="routeCounter"></span></h2><div class="list route" id="routeList" aria-label="Выбранные элементы в нужном порядке"></div></section>
+   </div>
+  </main>
+  <main class="screen review-screen" id="reviewScreen" hidden>
+   <div class="review-head"><h1>Разбор задания</h1><span class="verdict" id="reviewVerdict"></span></div>
+   <p class="review-question" id="reviewQuestion"></p>
+   <div class="review-summary" id="reviewSummary"></div><p id="typeReview" hidden></p>
+   <div class="code-lines">
+    <div class="code-row"><span class="label">Твой ответ:</span><div class="code-row" id="yourCode"></div></div>
+    <div class="code-row"><span class="label">Правильный ответ:</span><div class="code-row" id="correctCode"></div></div>
+   </div>
+   <div class="review-errors" id="reviewErrors"></div>
+   <div class="answer-content" id="answerContent">
+    <div class="full-route" id="correctRoute"></div>
+    <section class="explain"><h2>Объяснение</h2><p id="explainText"></p></section>
+   </div>
+  </main>
+  <main class="screen finish" id="finish" hidden>
+   <h1 id="finishHeading">Тренировка завершена!</h1>
+   <p class="score" id="score"></p>
+   <p class="subscore" id="subscore"></p>
+   <div class="actions"><button type="button" class="action" id="repeat">Работа над ошибками</button><button type="button" class="action primary" id="restart">Новая тренировка</button></div>
+  </main>
+  <div class="bottom" id="bottom" hidden><span class="status" id="status"></span><div class="actions"><button type="button" class="action" id="reset">Сначала</button><button type="button" class="action primary" id="check">Проверить</button><button type="button" class="action primary" id="next" hidden>Дальше</button></div></div>
+  <div class="help-layer" id="helpLayer" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+   <div class="help-panel">
+    <h2 id="helpTitle">Подсказка</h2>
+    <img id="hintImage" alt="Схема рефлекторной дуги"><p id="brainstemHint" hidden></p>
+    <button type="button" class="action primary help-close" id="helpClose">Вернуться к заданию</button>
+   </div>
+  </div>
+  <footer class="footer"><span>К вершине знаний с М.И.Р.!</span><span id="progress"></span></footer>
+ </div>
+</div>
+<script src="bootstrap.js"></script>
+</body>
+</html>
+

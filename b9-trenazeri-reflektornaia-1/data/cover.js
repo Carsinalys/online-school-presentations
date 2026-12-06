@@ -1,0 +1,1 @@
+(()=>{const c=document.getElementById('cover'),t=document.getElementById('training');document.getElementById('begin-training').addEventListener('click',()=>{c.hidden=true;t.hidden=false;window.scrollTo(0,0);window.dispatchEvent(new Event('resize'));});})();

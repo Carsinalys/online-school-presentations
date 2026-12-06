@@ -1,0 +1,11 @@
+if (!['http:', 'https:'].includes(location.protocol)) {
+ document.body.innerHTML='<main style="max-width:780px;margin:12vh auto;padding:32px;font:24px/1.5 Arial,sans-serif;color:#24465b;background:white;border-radius:12px"><h1 style="font-size:32px">М.И.Р. · Веб-версия</h1><p>Этот тренажёр работает только при открытии через сайт (HTTP или HTTPS).</p><p>Для работы без интернета используйте отдельную локальную версию автора.</p></main>';
+} else {
+const MODE="somatic";const LABEL="Соматическая рефлекторная дуга";const plan=[{key:MODE,name:MODE,label:LABEL,part:'Строение и соответствия'},{key:'loop',name:MODE+'Loop',label:LABEL,part:'Путь импульса'}];
+let pos=-1,frame=null,paused=false,finished=false;const $=id=>document.getElementById(id);
+function openPart(n){pos=n;paused=false; $('welcome').hidden=true;$('finish').hidden=true;if(frame){frame.remove();frame=null}if(n===plan.length){finished=true;$('bar').hidden=true;$('finish').hidden=false;return}finished=false;const p=plan[n];$('bar').hidden=p.key==='loop';$('barMode').textContent=p.label;$('barPart').textContent=p.part;frame=document.createElement('iframe');frame.name=p.name;frame.id='module';frame.title=p.label+' · '+p.part;$('frames').append(frame);if(offline){frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(contents[p.key]),c=>c.charCodeAt(0)))}else frame.src=contents[p.key]}
+function home(){paused=!!frame;$('bar').hidden=true;if(frame)frame.hidden=true;$('finish').hidden=true;$('welcome').hidden=false;$('start').textContent=paused?'Продолжить тренировку':'Начать тренировку';$('restart').hidden=!paused}
+function begin(){if(paused&&frame){paused=false;frame.hidden=false;$('welcome').hidden=true;$('bar').hidden=plan[pos].key==='loop';return}openPart(0)}
+window.addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow)return;if(e.data?.mir3==='home'){home();return}if(e.data?.mir3==='complete'&&!paused&&pos>=0&&pos<plan.length)openPart(pos+1)});
+function resize(){const s=Math.min(innerWidth/1600,innerHeight/900);$('viewport').style.width=1600*s+'px';$('viewport').style.height=900*s+'px';$('stage').style.transform='scale('+s+')'}addEventListener('resize',resize);resize();$('start').onclick=begin;$('again').onclick=()=>openPart(0);$('home').onclick=home;$('finishHome').onclick=home;$('restart').onclick=()=>openPart(0);
+}

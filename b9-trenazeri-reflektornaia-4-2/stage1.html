@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Автономная рефлекторная дуга · этап 1</title>
+<link rel="stylesheet" href="style1.css">
+</head>
+<body>
+<div id="app"><section class="stage" id="stage" aria-label="Учебный тренажёр">
+  <header class="top"><span class="brand">М.И.Р. · 4.2</span><span class="meta" id="meta">Практика</span><button id="hintButton" type="button">Подсказка</button><button id="homeButton" type="button">На главную</button></header>
+  <section class="main intro" id="intro">
+    <div class="eyebrow">М.И.Р. · ПРАКТИКА</div>
+    <h1>Последовательность</h1>
+    <h2>Установите правильный порядок</h2>
+    <p class="motto">Расположите элементы в правильной последовательности.</p>
+    <div class="fine">Все предложенные элементы используются.</div>
+    <button class="action primary" type="button" id="start">Начать тренировку</button>
+  </section>
+  <section class="main" id="practice" hidden>
+    <div class="headingline"><h1>Последовательность</h1><span class="kicker" id="category"></span></div>
+    <p class="question" id="prompt"></p>
+    <div class="instruction" id="instruction"><strong>Перемещайте плашки мышью или касанием.</strong> Нажмите две плашки, чтобы поменять их местами.</div>
+    <div class="exercise" id="exercise">
+      <div class="tiles" id="tiles" aria-label="Расположите все элементы по порядку"></div>
+      <section class="review" id="review" aria-live="polite"></section>
+    </div>
+  </section>
+  <div class="bottom" id="bottom" hidden><div class="status" id="status" aria-live="polite"></div><div class="actions"><button class="action" id="reset" type="button">Сначала</button><button class="action primary" id="primary" type="button">Проверить</button></div></div>
+  <section class="finish" id="finish"><h2>Ещё один этап пройден!</h2><div class="score" id="score"></div><div class="subscore" id="subscore"></div><div class="actions"><button class="action" id="repeat" type="button">Работа над ошибками</button><button class="action primary" id="restart" type="button">Новая тренировка</button></div></section>
+  <footer class="footer"><span>Биология · 9 класс</span><span>К вершине знаний с М.И.Р.!</span></footer>
+<div class="mir-watermark" aria-hidden="true"><img alt="" src="assets/logo.webp"></div>
+</section></div>
+<script src="bootstrap1.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,1 @@
+async function getQuestions(){if(!/^https?:$/.test(location.protocol))throw Error('HTTP(S)');const r=await fetch('data/questions.json',{cache:'no-store'});if(!r.ok)throw Error('questions');return r.json()}async function getAnswer(id){const r=await fetch('data/answer-'+encodeURIComponent(id)+'.json',{cache:'no-store'});if(!r.ok)throw Error('answer');return r.json()}
