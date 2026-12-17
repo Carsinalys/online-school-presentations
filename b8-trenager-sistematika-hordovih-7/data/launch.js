@@ -11,7 +11,7 @@ async function boot() {
     if (!response.ok) throw new Error('Не удалось загрузить задания');
     const data=await response.json();
     if (!isAllowed()) return;
-    if (!data.ANIMALS || Object.keys(data.ANIMALS).length!==36 || !Array.isArray(data.GROUPS) || data.GROUPS.length!==12) throw new Error('Неверный банк заданий');
+    if (!Array.isArray(data.BIRDS) || data.BIRDS.length!==33 || !Array.isArray(data.GROUPS) || data.GROUPS.length!==6 || !Array.isArray(data.FEATURES) || data.FEATURES.length!==11) throw new Error('Неверный банк заданий');
     await new Promise((resolve,reject)=>{
       const link=document.createElement('link');
       link.rel='stylesheet';
